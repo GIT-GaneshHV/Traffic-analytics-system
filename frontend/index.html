@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Traffic Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h2>📊 Traffic Speed Over Time</h2>
+
+<canvas id="trafficChart"></canvas>
+
+<script>
+let chart;
+
+function loadGraph() {
+  fetch("/traffic/graph")
+    .then(res => res.json())
+    .then(result => {
+      const data = result.data;
+
+      const labels = data.map(d =>
+        new Date(d.timestamp).toLocaleTimeString()
+      );
+
+      const speeds = data.map(d => d.current_speed);
+
+      const ctx = document.getElementById("trafficChart").getContext("2d");
+
+      if (chart) chart.destroy();
+
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Traffic Speed (km/h)",
+            data: speeds,
+            borderColor: "blue",
+            borderWidth: 2,
+            tension: 0.3,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              title: {
+                display: true,
+                text: "Speed (km/h)"
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: "Time"
+              }
+            }
+          }
+        }
+      });
+    });
+}
+
+// Load immediately
+loadGraph();
+
+// Auto-refresh every 60 seconds (real-time feel)
+setInterval(loadGraph, 60000);
+</script>
+
+</body>
+</html>

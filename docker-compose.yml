@@ -1,0 +1,25 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: traffic-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: traffic-postgres
+    environment:
+      POSTGRES_DB: trafficdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: trafficpass
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  mongo_data:
+  postgres_data:
